@@ -2,3 +2,15 @@ url: https://r-computing-lab.github.io/tidygedcom/
 template:
   bootstrap: 5
 
+articles:
+- title: Import family records
+  contents:
+  - v000_getting-started
+  - v002_wiki-trees
+- title: Locate and correct records
+  contents:
+  - v003_find-ids
+  - v004_repair-records
+- title: Analyze a pedigree
+  contents:
+  - v001_ged2ped
