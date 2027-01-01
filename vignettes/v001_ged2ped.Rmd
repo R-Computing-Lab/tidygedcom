@@ -238,6 +238,31 @@ y_line_ID <- ged_ped$patID[ged_ped$personID == focal_ID]
 ged_ped$y_line <- ifelse(ged_ped$patID == y_line_ID, "Y Line", "Other Lines")
 ```
 
+### Reading the lineage results
+
+The two [BGmisc](https://r-computing-lab.github.io/BGmisc/) steps answer
+different questions. `ped2fam()` groups connected people into families.
+Its `famID` can span several GEDCOM marriage records. Within that family,
+`ped2paternal()` follows recorded father links and assigns a paternal
+line identifier, `patID`. A missing father can end the trace even when
+you know more about the family from other sources.
+
+```{r inspect-lineage, eval = requireNamespace("BGmisc", quietly = TRUE) && requireNamespace("ggpedigree", quietly = TRUE)}
+ged_ped[, c("personID", "name", "dadID", "famID", "patID", "y_line")]
+```
+
+Start with John William Waugh and follow each `dadID` back to the
+corresponding `personID`. Compare the two sons of William Pitt Waugh Sr.
+They share a paternal ancestor, so matching `patID` alone cannot tell
+you which son's branch someone descends from. The branch comparison below
+addresses that question. The label `y_line` describes the recorded
+pedigree and does not establish a genetic match.
+
+The plot uses `segment_lineage_focal_personID` to select John William
+and `segment_lineage_component` to trace his paternal line. It does
+not read the `y_line` column. Changing the text of that flag will
+therefore leave the highlighted segments unchanged.
+
 ```{r pedigree-plot, eval = requireNamespace("BGmisc", quietly = TRUE) && requireNamespace("ggpedigree", quietly = TRUE), fig.width = 7, fig.height = 4, fig.alt = "Pedigree plot of the Waugh family sample showing William Pitt Waugh Sr. at top with two branches: the focal person's Y line through W. Henderson Waugh on the left, and the Segraves Y-DNA candidate branch through William Pitt Waugh Jr. on the right."}
 ggpedigree(
   ged_ped,
