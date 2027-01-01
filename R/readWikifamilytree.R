@@ -5,7 +5,7 @@
 #' @param file_path The path to the file containing the family tree.
 #' @param ... Additional arguments (not used).
 #'
-#' @return A list containing the summary, members, structure, and relationships of the family tree.
+#' @return A list containing the summary, members, structure, tree_paths (paths between members), and inferred relationships of the family tree.
 #' @examples
 #' tree_text <- paste(
 #'   "{{familytree/start |summary=A three-generation example.}}",
