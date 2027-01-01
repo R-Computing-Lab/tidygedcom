@@ -1,0 +1,86 @@
+---
+title: "Correcting and documenting pedigree records"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Correcting and documenting pedigree records}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+An import lists Robin's father as person 30. In this fictional example,
+a register identifies the father as Casey, person 3, whose own row was
+omitted. Correcting the link and adding the person are two separate steps.
+
+```{r original}
+library(tidygedcom)
+original <- data.frame(
+  personID = c(1, 2),
+  name = c("Morgan", "Robin"),
+  sex = c("F", "F"),
+  momID = c(NA, 1),
+  dadID = c(NA, 30),
+  notes = NA_character_,
+  stringsAsFactors = FALSE
+)
+original
+```
+
+## Confirm the intended row
+
+Use both the person's ID and the value you expect to replace. If a later
+export has already corrected the link, the check will stop the script.
+
+```{r check-target}
+target <- with(original, personID == 2 & dadID == 30)
+stopifnot(sum(target, na.rm = TRUE) == 1)
+```
+
+## Record the reason for the change
+
+`quote()` keeps the condition for evaluation against the pedigree.
+The name of each fix and its comment become part of the result.
+
+```{r correct-link}
+fixes <- list(
+  correct_father = list(
+    rows = quote(personID == 2 & dadID == 30),
+    changes = list(dadID = 3),
+    comment = "Register entry 14 identifies Casey (3) as Robin's father."
+  )
+)
+corrected <- repairManually(original, fixes)
+corrected[, c("personID", "dadID", "manual_fix", "manual_fix_comment")]
+```
+
+A selector matching no rows produces a warning. Overlapping fixes stop
+the operation, so put changes to several fields on the same row together
+in one `changes` list. Each target column must already exist.
+
+## Add the missing person and verify the result
+
+Use an explicit ID so the new record matches the corrected link.
+Include a `notes` column in the input if you want to retain the source
+for the new row. Keep the original import for comparison.
+
+```{r add-and-verify}
+repaired <- addPersonToPed(
+  corrected, personID = 3, name = "Casey", sex = "M",
+  notes = "Register entry 14"
+)
+repaired[, c("personID", "name", "momID", "dadID", "notes")]
+father <- repaired$dadID[repaired$personID == 2]
+stopifnot(
+  original$dadID[original$personID == 2] == 30,
+  father == 3,
+  sum(repaired$personID == father) == 1,
+  repaired$name[repaired$personID == father] == "Casey"
+)
+```
+
+If Casey is already present, inspect that record before adding anyone.
+The default `overwrite = FALSE` protects an existing ID. For a correction
+to an existing field, use a documented fix like the one above.
