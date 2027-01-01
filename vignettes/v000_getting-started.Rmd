@@ -271,6 +271,47 @@ ped[, c("personID", "name", "sex", "birth_date", "death_date", "momID", "dadID")
 
 Notice that W. Henderson Waugh and William Pitt Waugh Jr. share the same `dadID` — William Pitt Waugh Sr. — reflecting the half-sibling relationship in the parsed data.
 
+### How the family links become parent IDs
+
+A person can appear as a child in one family and a spouse in another. The
+`personID` identifies the person. `FAMC` points to a family in which they
+are a child, and `FAMS` lists families in which they are a spouse.
+
+```{r inspect-family-links}
+links <- c("personID", "name", "FAMC", "FAMS", "momID", "dadID")
+ped[, links]
+```
+
+Find W. Henderson Waugh's `FAMC` value in the table. Look for that family
+in the `FAMS` entries of the adults. By default, `readGedcom()` uses these
+links and the adults' recorded sex (`F` or `M`) to fill `momID` and
+`dadID` with **person** identifiers. A missing link or missing sex can
+leave a parent ID unknown. If a child has several family links, inspect
+the original records before interpreting the single pair of parent columns.
+
+### Choosing what to keep
+
+An absent value appears as `NA`. With the defaults, an entire column can
+disappear if every value is missing. This matters when comparing exports
+from two trees or selecting the same columns in a script.
+
+| Goal | Option in `readGedcom()` |
+|---|---|
+| Keep all-missing columns for inspection | `remove_empty_cols = FALSE` with `skinny = FALSE` |
+| Inspect family links before deriving parent IDs | `add_parents = FALSE` |
+| Examine redundant name fields separately | `combine_cols = FALSE` |
+| Drop raw family links and all-missing columns | `skinny = TRUE` |
+| Preserve date wording and qualifiers | `parse_dates = FALSE` (default) |
+| Parse dates without filling in missing days or months | `parse_dates = TRUE, impute_partial_dates = FALSE` |
+
+These options apply during post-processing. To see which fields the default
+import omitted for this sample, compare the column names.
+
+```{r compare-imports}
+full <- readGedcom(tmp_ged, remove_empty_cols = FALSE, skinny = FALSE)
+setdiff(names(full), names(ped))
+```
+
 ### GEDCOM version
 
 ```{r gedcom-version}
