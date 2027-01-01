@@ -1,0 +1,82 @@
+---
+title: "Reading Wikipedia family trees"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reading Wikipedia family trees}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+A Wikipedia family tree template describes a diagram. Its rows contain
+names, blank cells and connectors. How can you tell which relationships
+the parser inferred from those marks?
+
+## Start with the template source
+
+Use the wikitext for a `familytree` template, including its start and end
+markers. The rendered page omits the cell boundaries the parser needs.
+This three-generation example runs without a network connection.
+
+```{r read-template}
+library(tidygedcom)
+tree_text <- paste(
+  "{{familytree/start |summary=A three-generation example.}}",
+  "{{familytree | | | | GMa |~|y|~| GPa | | GMa=Gladys|GPa=Sydney}}",
+  "{{familytree | | | | | | | |)|-|-|-|.| }}",
+  "{{familytree | | | MOM |y| DAD | |AUNT| MOM=Mom|DAD=Dad|AUNT=Aunt Daisy}}",
+  "{{familytree | |,|-|-|-|.| | | | | | }}",
+  "{{familytree | JOE | | ME  | | JOE=Joe|ME=Me}}",
+  "{{familytree/end}}",
+  sep = "\n"
+)
+tree <- readWikifamilytree(text = tree_text)
+tree$summary
+tree$members
+```
+
+For a saved template, use `readWikifamilytree(file_path = "tree.txt")`.
+The template assigns the label Gladys to the key `GMa`. Find that key
+in `identifier` and compare it with the generated `id`. Keep the key
+and name alongside the ID when comparing revisions of a template.
+
+## Check how the rows line up
+
+`buildTreeGrid()` accepts the row contents after the template wrappers
+have been removed. Here is a small illustration of why blank cells matter.
+
+```{r compare-spacing}
+buildTreeGrid(c("MOM|y|DAD", " |!| ", " |ME| "))
+```
+
+The connector and the child occupy the middle column. Removing the first
+blank cell in the last row would shift the child one column to the left.
+For the full template, inspect the row and column assigned to each person.
+
+```{r locate-members}
+cells <- tree$structure
+cells[!is.na(cells$id), c("Row", "Column", "Value", "id", "DisplayName")]
+```
+
+## Check an inferred relationship
+
+`traceTreePaths()` follows the connectors between people. Its default
+keeps one direction per pair. The reader retains both directions for
+interpretation, so use `tree$tree_paths` to inspect a particular person.
+
+```{r inspect-paths}
+paths <- tree$tree_paths
+gladys <- tree$members$id[tree$members$identifier == "GMa"]
+paths[paths$from_id %in% gladys,
+      c("from_id", "to_id", "intermediate_values", "relationship")]
+tree$relationships
+```
+
+Match each destination ID to a name in `tree$members`. Compare the
+connector symbols with the original row before accepting a parent or
+spouse assignment. A path through the diagram alone does not establish
+a biological relationship. Check unresolved roles against the article's
+sources before assigning maternal or paternal IDs.
