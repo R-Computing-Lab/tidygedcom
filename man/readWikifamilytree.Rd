@@ -16,7 +16,7 @@ readWikifamilytree(text = NULL, verbose = FALSE, file_path = NULL, ...)
 \item{...}{Additional arguments (not used).}
 }
 \value{
-A list containing the summary, members, structure, and relationships of the family tree.
+A list containing the summary, members, structure, tree_paths (paths between members), and inferred relationships of the family tree.
 }
 \description{
 Read Wiki Family Tree
