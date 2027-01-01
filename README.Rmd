@@ -33,6 +33,19 @@ tidygedcom reads GEDCOM (Genealogical Data Communication) files -- the standard 
 
 tidygedcom is a companion to [BGmisc](https://cran.r-project.org/package=BGmisc), which handles pedigree modeling and relatedness calculation, and [ggpedigree](https://cran.r-project.org/package=ggpedigree), which handles plotting. tidygedcom focuses solely on getting genealogical data *into* R in a usable shape.
 
+## Choose a guide
+
+- [Import a GEDCOM export](https://r-computing-lab.github.io/tidygedcom/articles/v000_getting-started.html) and inspect people, families, dates and coordinates.
+- [Read a Wikipedia family tree](https://r-computing-lab.github.io/tidygedcom/articles/v002_wiki-trees.html) and check the inferred links against the template.
+- [Find a person across tables](https://r-computing-lab.github.io/tidygedcom/articles/v003_find-ids.html) and extract rows that reference their ID.
+- [Correct a record](https://r-computing-lab.github.io/tidygedcom/articles/v004_repair-records.html) and keep a note explaining the change.
+- [Follow the Waugh family analysis](https://r-computing-lab.github.io/tidygedcom/articles/v001_ged2ped.html) from a GEDCOM file to a paternal lineage diagram.
+
+For practice data, explore [pedigreedata](https://r-computing-lab.github.io/pedigreedata/).
+Once you have a pedigree table, use [BGmisc](https://r-computing-lab.github.io/BGmisc/)
+for relatedness calculations or [ggpedigree](https://r-computing-lab.github.io/ggpedigree/)
+for diagrams. For discordant kinship models, see [discord](https://github.com/R-Computing-Lab/discord).
+
 ## Example
 
 ```{r example}
