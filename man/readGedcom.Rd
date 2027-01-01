@@ -62,7 +62,8 @@ by `add_parents`, `combine_cols`, `remove_empty_cols`, `skinny`, and `parse_date
 \item{add_parents}{Logical. If `TRUE`, infer `momID` and `dadID` from `FAMC`
 and `FAMS` mappings during post-processing.}
 
-\item{remove_empty_cols}{Logical indicating whether to remove columns that are entirely missing.}
+\item{remove_empty_cols}{Logical. If `TRUE`, drop columns that are entirely
+`NA` during post-processing.}
 
 \item{combine_cols}{Logical. If `TRUE`, combine redundant name columns, such
 as `name_given` with `name_given_pieces` and `name_surn` with

@@ -55,7 +55,6 @@
 #'   be printed. Currently unused.
 #' @param post_process Logical. If `TRUE`, apply post-processing steps controlled
 #'   by `add_parents`, `combine_cols`, `remove_empty_cols`, `skinny`, and `parse_dates`.
-#' @param remove_empty_cols Logical indicating whether to remove columns that are entirely missing.
 #' @param combine_cols Logical. If `TRUE`, combine redundant name columns, such
 #'   as `name_given` with `name_given_pieces` and `name_surn` with
 #'   `name_surn_pieces`, when their values do not conflict.
