@@ -17,6 +17,10 @@ knitr::opts_chunk$set(
 library(tidygedcom)
 ```
 
+```{r load-package, eval = FALSE}
+library(tidygedcom)
+```
+
 
 
 This genetic genealogy project is a collaboration between two Wake Forest psychology faculty -- SMG and CEW. SMG is a behavioral geneticist with expertise in pedigree analysis and statistical genetics. CEW is a social psychologist with expertise in the self-regulation of emotion. CEW is a direct descendant of W. Henderson Waugh, the focal individual in the family tree, and is interested in understanding his paternal ancestry. SMG is interested in applying her expertise in pedigree analysis to a real-world case study, and developing tools that can be used by other researchers in the field of genetic genealogy. The project is motivated by a desire to understand the historical context of the Waugh family tree, as well as to explore the potential for genetic genealogy to shed light on questions of ancestry and relatedness. The project is also motivated by a desire to contribute to the development of tools and methods for working with genealogical data.
@@ -226,8 +230,8 @@ ped_num$momID <- as.numeric(ped_num$momID)
 ped_num$dadID <- as.numeric(ped_num$dadID)
 
 # Structure pedigree into family units and compute paternal line IDs
-ged_ped <- ped2fam(ped_num, personID = "personID") |>
-  ped2paternal(personID = "personID", momID = "momID", dadID = "dadID")
+family_ped <- ped2fam(ped_num, personID = "personID")
+ged_ped <- ped2paternal(family_ped, personID = "personID", momID = "momID", dadID = "dadID")
 
 # Identify John William "Bud" Waugh as the focal person's great-grandfather
 # (the deepest ancestor in our sample with a known paternal chain)
@@ -275,7 +279,7 @@ This isolates individuals descended from William Pitt Waugh Sr. but **not** thro
 
 ## Cleaning up
 
-```{r cleanup}
+```{r cleanup, eval = requireNamespace("BGmisc", quietly = TRUE) && requireNamespace("ggpedigree", quietly = TRUE)}
 unlink(tmp_ged)
 ```
 
